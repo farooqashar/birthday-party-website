@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎉 Birthday Party Invitation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+            padding: 40px;
+            position: relative;
+            animation: slideIn 0.6s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .balloon {
+            position: absolute;
+            font-size: 50px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .balloon:nth-child(1) { top: -30px; left: 20px; animation-delay: 0s; }
+        .balloon:nth-child(2) { top: -25px; right: 30px; animation-delay: 0.5s; }
+        .balloon:nth-child(3) { bottom: -20px; left: 40px; animation-delay: 1s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            text-align: center;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #764ba2;
+            font-size: 1.3em;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .details {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+            font-size: 1.1em;
+        }
+
+        .detail-item .icon {
+            font-size: 1.5em;
+            margin-right: 15px;
+            min-width: 30px;
+        }
+
+        .detail-item .label {
+            font-weight: bold;
+            color: #333;
+            margin-right: 8px;
+        }
+
+        .detail-item .value {
+            color: #555;
+        }
+
+        .message {
+            text-align: center;
+            font-size: 1.1em;
+            color: #555;
+            line-height: 1.6;
+            margin: 25px 0;
+            font-style: italic;
+        }
+
+        .rsvp-section {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .rsvp-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-weight: 600;
+        }
+
+        .rsvp-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .rsvp-button:active {
+            transform: translateY(0);
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            position: absolute;
+            animation: confetti-fall 3s linear infinite;
+        }
+
+        @keyframes confetti-fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .modal-content h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .modal-content button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            margin: 10px 5px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+        }
+
+        .modal-content button.cancel {
+            background: #ccc;
+        }
+
+        .success-message {
+            display: none;
+            background: #4caf50;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .success-message.active {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 2em;
+            }
+            .subtitle {
+                font-size: 1.1em;
+            }
+            .container {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="balloon">🎈</div>
+    <div class="balloon">🎈</div>
+    <div class="balloon">🎈</div>
+
+    <div class="container">
+        <h1>🎉 You're Invited! 🎉</h1>
+        <p class="subtitle">Join us for an amazing birthday celebration!</p>
+
+        <div class="details">
+            <div class="detail-item">
+                <span class="icon">🎂</span>
+                <span class="label">Celebrating:</span>
+                <span class="value">Sarah's 25th Birthday</span>
+            </div>
+            <div class="detail-item">
+                <span class="icon">📅</span>
+                <span class="label">Date:</span>
+                <span class="value">Saturday, July 15th, 2026</span>
+            </div>
+            <div class="detail-item">
+                <span class="icon">⏰</span>
+                <span class="label">Time:</span>
+                <span class="value">6:00 PM - 11:00 PM</span>
+            </div>
+            <div class="detail-item">
+                <span class="icon">📍</span>
+                <span class="label">Location:</span>
+                <span class="value">The Garden Venue, 123 Celebration St</span>
+            </div>
+            <div class="detail-item">
+                <span class="icon">👗</span>
+                <span class="label">Dress Code:</span>
+                <span class="value">Smart Casual</span>
+            </div>
+        </div>
+
+        <p class="message">
+            "Come celebrate with good food, great music, and wonderful company!<br>
+            Let's make this birthday one to remember!"
+        </p>
+
+        <div class="rsvp-section">
+            <button class="rsvp-button" onclick="openRSVP()">RSVP Now</button>
+        </div>
+
+        <div class="success-message" id="successMessage">
+            ✅ Thank you! Your RSVP has been received. See you at the party!
+        </div>
+    </div>
+
+    <div class="modal" id="rsvpModal">
+        <div class="modal-content">
+            <h2>🎊 RSVP</h2>
+            <p style="margin-bottom: 20px; color: #666;">We'd love to have you there!</p>
+            <input type="text" id="nameInput" placeholder="Your Name" />
+            <input type="email" id="emailInput" placeholder="Your Email" />
+            <input type="number" id="guestsInput" placeholder="Number of Guests" min="1" max="5" value="1" />
+            <div>
+                <button onclick="submitRSVP()">Confirm</button>
+                <button class="cancel" onclick="closeRSVP()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openRSVP() {
+            document.getElementById('rsvpModal').classList.add('active');
+        }
+
+        function closeRSVP() {
+            document.getElementById('rsvpModal').classList.remove('active');
+        }
+
+        function submitRSVP() {
+            const name = document.getElementById('nameInput').value;
+            const email = document.getElementById('emailInput').value;
+            const guests = document.getElementById('guestsInput').value;
+
+            if (!name || !email) {
+                alert('Please fill in your name and email!');
+                return;
+            }
+
+            // In a real app, this would send to a backend
+            console.log('RSVP Submitted:', { name, email, guests });
+
+            closeRSVP();
+            createConfetti();
+
+            const successMsg = document.getElementById('successMessage');
+            successMsg.classList.add('active');
+
+            // Clear form
+            document.getElementById('nameInput').value = '';
+            document.getElementById('emailInput').value = '';
+            document.getElementById('guestsInput').value = '1';
+        }
+
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#6c5ce7', '#fd79a8'];
+
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.style.position = 'fixed';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.top = '-10px';
+                    confetti.style.width = Math.random() * 10 + 5 + 'px';
+                    confetti.style.height = Math.random() * 10 + 5 + 'px';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    confetti.style.animation = `confetti-fall ${Math.random() * 2 + 2}s linear`;
+                    confetti.style.zIndex = '999';
+
+                    document.body.appendChild(confetti);
+
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 50);
+            }
+        }
+
+        // Close modal on outside click
+        document.getElementById('rsvpModal').addEventListener('click', (e) => {
+            if (e.target.id === 'rsvpModal') {
+                closeRSVP();
+            }
+        });
+    </script>
+</body>
+</html>
