@@ -46,13 +46,20 @@
 
         .balloon {
             position: absolute;
+            z-index: 2;
             font-size: 50px;
-            animation: float 3s ease-in-out infinite;
+            line-height: 1;
+            pointer-events: none;
+            user-select: none;
         }
 
-        .balloon:nth-child(1) { top: -30px; left: 20px; animation-delay: 0s; }
-        .balloon:nth-child(2) { top: -25px; right: 30px; animation-delay: 0.5s; }
-        .balloon:nth-child(3) { bottom: -20px; left: 40px; animation-delay: 1s; }
+        @media (prefers-reduced-motion: no-preference) {
+            .balloon { animation: float 3s ease-in-out infinite; }
+        }
+
+        .balloon--1 { top: -10px; left: -14px; animation-delay: 0s; }
+        .balloon--2 { top: -6px; right: -14px; animation-delay: 0.5s; }
+        .balloon--3 { bottom: -14px; left: -14px; animation-delay: 1s; }
 
         @keyframes float {
             0%, 100% { transform: translateY(0px); }
@@ -238,15 +245,18 @@
             .container {
                 padding: 30px 20px;
             }
+            /* the card sits 20px from the top here, so keep the floating balloons on screen */
+            .balloon--1 { top: 2px; }
+            .balloon--2 { top: 6px; }
         }
     </style>
 </head>
 <body>
-    <div class="balloon">🎈</div>
-    <div class="balloon">🎈</div>
-    <div class="balloon">🎈</div>
-
     <div class="container">
+        <div class="balloon balloon--1" aria-hidden="true">🎈</div>
+        <div class="balloon balloon--2" aria-hidden="true">🎈</div>
+        <div class="balloon balloon--3" aria-hidden="true">🎈</div>
+
         <h1>🎉 You're Invited! 🎉</h1>
         <p class="subtitle">Join us for an amazing birthday celebration!</p>
 
