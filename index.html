@@ -355,7 +355,7 @@
                 name: name ? '' : 'Please enter your name.',
                 email: !email ? 'Please enter your email.'
                     : emailInput.validity.typeMismatch ? 'Please enter a valid email address.' : '',
-                guests: /^\d+$/.test(guestsRaw) && guests >= 1 && guests <= 5 ? ''
+                guests: guestsRaw !== '' && Number.isInteger(guests) && guests >= 1 && guests <= 5 ? ''
                     : 'Number of guests must be a whole number from 1 to 5.',
             };
             Object.entries(errors).forEach(([field, message]) => setFieldError(field, message));
