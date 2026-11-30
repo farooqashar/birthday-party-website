@@ -220,6 +220,21 @@
             background: #ccc;
         }
 
+        .modal-content input[aria-invalid="true"] {
+            border-color: #d32f2f;
+        }
+
+        .field-error {
+            color: #d32f2f;
+            font-size: 0.85em;
+            text-align: left;
+            margin: -4px 0 6px;
+        }
+
+        .field-error:empty {
+            display: none;
+        }
+
         .success-message {
             display: none;
             background: #4caf50;
@@ -306,13 +321,18 @@
         <div class="modal-content">
             <h2>🎊 RSVP</h2>
             <p style="margin-bottom: 20px; color: #666;">We'd love to have you there!</p>
-            <input type="text" id="nameInput" placeholder="Your Name" />
-            <input type="email" id="emailInput" placeholder="Your Email" />
-            <input type="number" id="guestsInput" placeholder="Number of Guests" min="1" max="5" value="1" />
-            <div>
-                <button onclick="submitRSVP()">Confirm</button>
-                <button class="cancel" onclick="closeRSVP()">Cancel</button>
-            </div>
+            <form id="rsvpForm" novalidate onsubmit="submitRSVP(event)">
+                <input type="text" id="nameInput" placeholder="Your Name" required aria-describedby="nameError" />
+                <p class="field-error" id="nameError" aria-live="polite"></p>
+                <input type="email" id="emailInput" placeholder="Your Email" required aria-describedby="emailError" />
+                <p class="field-error" id="emailError" aria-live="polite"></p>
+                <input type="number" id="guestsInput" placeholder="Number of Guests" min="1" max="5" step="1" value="1" required aria-describedby="guestsError" />
+                <p class="field-error" id="guestsError" aria-live="polite"></p>
+                <div>
+                    <button type="submit">Confirm</button>
+                    <button type="button" class="cancel" onclick="closeRSVP()">Cancel</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -323,15 +343,35 @@
 
         function closeRSVP() {
             document.getElementById('rsvpModal').classList.remove('active');
+            ['name', 'email', 'guests'].forEach(f => setFieldError(f, ''));
         }
 
-        function submitRSVP() {
-            const name = document.getElementById('nameInput').value;
-            const email = document.getElementById('emailInput').value;
-            const guests = document.getElementById('guestsInput').value;
+        function setFieldError(field, message) {
+            document.getElementById(field + 'Input').setAttribute('aria-invalid', message ? 'true' : 'false');
+            document.getElementById(field + 'Error').textContent = message;
+        }
 
-            if (!name || !email) {
-                alert('Please fill in your name and email!');
+        function submitRSVP(event) {
+            if (event) event.preventDefault();
+            const nameInput = document.getElementById('nameInput');
+            const emailInput = document.getElementById('emailInput');
+            const guestsInput = document.getElementById('guestsInput');
+            const name = nameInput.value.trim();
+            const email = emailInput.value.trim();
+            const guestsRaw = guestsInput.value.trim();
+            const guests = Number(guestsRaw);
+
+            const errors = {
+                name: name ? '' : 'Please enter your name.',
+                email: !email ? 'Please enter your email.'
+                    : emailInput.validity.typeMismatch ? 'Please enter a valid email address.' : '',
+                guests: guestsRaw !== '' && Number.isInteger(guests) && guests >= 1 && guests <= 5 ? ''
+                    : 'Number of guests must be a whole number from 1 to 5.',
+            };
+            Object.entries(errors).forEach(([field, message]) => setFieldError(field, message));
+            const firstInvalid = Object.keys(errors).find(field => errors[field]);
+            if (firstInvalid) {
+                document.getElementById(firstInvalid + 'Input').focus();
                 return;
             }
 
