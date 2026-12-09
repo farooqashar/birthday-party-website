@@ -237,6 +237,16 @@
             display: none;
         }
 
+        .modal-content button:disabled {
+            opacity: 0.6;
+            cursor: progress;
+        }
+
+        .rsvp-note {
+            color: #555;
+            line-height: 1.6;
+        }
+
         .success-message {
             display: none;
             background: #4caf50;
@@ -315,6 +325,7 @@
 
         <div class="rsvp-section">
             <button class="rsvp-button" onclick="openRSVP()">RSVP Now</button>
+            <p class="rsvp-note" id="rsvpUnavailable" hidden>Online RSVP isn't set up for this page yet, so please RSVP to the person who sent you this invitation.</p>
         </div>
 
         <!-- live region: stays rendered so screen readers announce the banner when it appears -->
@@ -340,11 +351,22 @@
                     <button type="submit">Confirm</button>
                     <button type="button" class="cancel" onclick="closeRSVP()">Cancel</button>
                 </div>
+                <p class="field-error" id="submitError" role="alert"></p>
             </form>
         </div>
     </div>
 
     <script>
+        // Where RSVPs are POSTed (for example a Formspree form URL, https://formspree.io/f/<form id>).
+        // The page is static, so RSVPs only reach the host once this is set; until then the RSVP
+        // button is replaced by a note asking guests to reply to the host directly.
+        const RSVP_ENDPOINT = '';
+
+        if (!RSVP_ENDPOINT) {
+            document.querySelector('.rsvp-button').hidden = true;
+            document.getElementById('rsvpUnavailable').hidden = false;
+        }
+
         function openRSVP() {
             document.getElementById('rsvpModal').classList.add('active');
         }
@@ -361,7 +383,7 @@
             document.getElementById(field + 'Error').textContent = message;
         }
 
-        function submitRSVP(event) {
+        async function submitRSVP(event) {
             if (event) event.preventDefault();
             const nameInput = document.getElementById('nameInput');
             const emailInput = document.getElementById('emailInput');
@@ -385,8 +407,31 @@
                 return;
             }
 
-            // In a real app, this would send to a backend
-            console.log('RSVP Submitted:', { name, email, guests });
+            const submitButton = document.querySelector('#rsvpForm button[type="submit"]');
+            const submitError = document.getElementById('submitError');
+            const rsvp = new FormData();
+            rsvp.append('name', name);
+            rsvp.append('email', email);
+            rsvp.append('guests', String(guests));
+
+            submitError.textContent = '';
+            submitButton.disabled = true;
+            submitButton.textContent = 'Sending…';
+            try {
+                const response = await fetch(RSVP_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Accept': 'application/json' },
+                    body: rsvp,
+                });
+                if (!response.ok) throw new Error('RSVP request failed with status ' + response.status);
+            } catch (err) {
+                // keep what the guest typed so they can simply try again
+                submitError.textContent = "Sorry, your RSVP couldn't be sent. Please try again.";
+                return;
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = 'Confirm';
+            }
 
             closeRSVP();
             createConfetti();
