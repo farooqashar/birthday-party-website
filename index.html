@@ -113,6 +113,12 @@
             color: #555;
         }
 
+        .event-passed {
+            text-align: center;
+            color: #764ba2;
+            font-weight: 600;
+        }
+
         .message {
             text-align: center;
             font-size: 1.1em;
@@ -289,7 +295,7 @@
             <div class="detail-item">
                 <span class="icon">📅</span>
                 <span class="label">Date:</span>
-                <span class="value">Saturday, July 15th, 2026</span>
+                <span class="value"><time datetime="2026-07-15">Wednesday, July 15th, 2026</time></span>
             </div>
             <div class="detail-item">
                 <span class="icon">⏰</span>
@@ -307,6 +313,7 @@
                 <span class="value">Smart Casual</span>
             </div>
         </div>
+        <p class="event-passed" id="eventPassed" hidden>This party has already taken place.</p>
 
         <p class="message">
             "Come celebrate with good food, great music, and wonderful company!<br>
@@ -424,6 +431,12 @@
                     setTimeout(() => confetti.remove(), 4000);
                 }, i * 50);
             }
+        }
+
+        // Say so once the party date is over, instead of advertising it as upcoming
+        const partyDate = document.querySelector('.details time[datetime]');
+        if (partyDate && new Date(partyDate.dateTime + 'T23:59:59') < new Date()) {
+            document.getElementById('eventPassed').hidden = false;
         }
 
         // Close modal on outside click
