@@ -400,6 +400,9 @@
         }
 
         function createConfetti() {
+            // Skip the full-screen animation for visitors who asked for reduced motion
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
             const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#f9ca24', '#6c5ce7', '#fd79a8'];
 
             for (let i = 0; i < 50; i++) {
