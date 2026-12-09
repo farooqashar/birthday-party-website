@@ -203,6 +203,18 @@
             margin-bottom: 20px;
         }
 
+        .modal-content label {
+            display: block;
+            text-align: left;
+            font-weight: 600;
+            color: #555;
+            margin-top: 10px;
+        }
+
+        .modal-content label + input {
+            margin-top: 4px;
+        }
+
         .modal-content input {
             width: 100%;
             padding: 12px;
@@ -333,15 +345,18 @@
     </div>
 
     <div class="modal" id="rsvpModal">
-        <div class="modal-content">
-            <h2>🎊 RSVP</h2>
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="rsvpTitle">
+            <h2 id="rsvpTitle"><span aria-hidden="true">🎊</span> RSVP</h2>
             <p style="margin-bottom: 20px; color: #666;">We'd love to have you there!</p>
             <form id="rsvpForm" novalidate onsubmit="submitRSVP(event)">
-                <input type="text" id="nameInput" placeholder="Your Name" required aria-describedby="nameError" />
+                <label for="nameInput">Your name</label>
+                <input type="text" id="nameInput" required aria-describedby="nameError" />
                 <p class="field-error" id="nameError" aria-live="polite"></p>
-                <input type="email" id="emailInput" placeholder="Your Email" required aria-describedby="emailError" />
+                <label for="emailInput">Email</label>
+                <input type="email" id="emailInput" required aria-describedby="emailError" />
                 <p class="field-error" id="emailError" aria-live="polite"></p>
-                <input type="number" id="guestsInput" placeholder="Number of Guests" min="1" max="5" step="1" value="1" required aria-describedby="guestsError" />
+                <label for="guestsInput">Number of guests (1–5)</label>
+                <input type="number" id="guestsInput" min="1" max="5" step="1" value="1" required aria-describedby="guestsError" />
                 <p class="field-error" id="guestsError" aria-live="polite"></p>
                 <div>
                     <button type="submit">Confirm</button>
@@ -354,10 +369,14 @@
     <script>
         function openRSVP() {
             document.getElementById('rsvpModal').classList.add('active');
+            // keep Tab and screen readers inside the dialog while it is open
+            document.querySelector('.container').inert = true;
+            document.getElementById('nameInput').focus();
         }
 
         function closeRSVP() {
             document.getElementById('rsvpModal').classList.remove('active');
+            document.querySelector('.container').inert = false;
             ['name', 'email', 'guests'].forEach(f => setFieldError(f, ''));
             // the focused control was inside the now-hidden modal; return focus to the opener
             document.querySelector('.rsvp-button').focus();
@@ -442,6 +461,13 @@
         // Close modal on outside click
         document.getElementById('rsvpModal').addEventListener('click', (e) => {
             if (e.target.id === 'rsvpModal') {
+                closeRSVP();
+            }
+        });
+
+        // Close modal on Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && document.getElementById('rsvpModal').classList.contains('active')) {
                 closeRSVP();
             }
         });
