@@ -445,16 +445,16 @@
             }
         }
 
-        // Close modal on Escape
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && document.getElementById('rsvpModal').classList.contains('active')) {
+        // Close modal on outside click
+        document.getElementById('rsvpModal').addEventListener('click', (e) => {
+            if (e.target.id === 'rsvpModal') {
                 closeRSVP();
             }
         });
 
-        // Close modal on outside click
-        document.getElementById('rsvpModal').addEventListener('click', (e) => {
-            if (e.target.id === 'rsvpModal') {
+        // Close modal on Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && document.getElementById('rsvpModal').classList.contains('active')) {
                 closeRSVP();
             }
         });
