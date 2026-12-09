@@ -316,8 +316,11 @@
             <button class="rsvp-button" onclick="openRSVP()">RSVP Now</button>
         </div>
 
-        <div class="success-message" id="successMessage">
-            ✅ Thank you! Your RSVP has been received. See you at the party!
+        <!-- live region: stays rendered so screen readers announce the banner when it appears -->
+        <div role="status">
+            <div class="success-message" id="successMessage">
+                ✅ Thank you! Your RSVP has been received. See you at the party!
+            </div>
         </div>
     </div>
 
@@ -348,6 +351,8 @@
         function closeRSVP() {
             document.getElementById('rsvpModal').classList.remove('active');
             ['name', 'email', 'guests'].forEach(f => setFieldError(f, ''));
+            // the focused control was inside the now-hidden modal; return focus to the opener
+            document.querySelector('.rsvp-button').focus();
         }
 
         function setFieldError(field, message) {
