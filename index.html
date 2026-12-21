@@ -296,6 +296,26 @@
             /* the card sits 20px from the top here, so keep the floating balloons on screen */
             .balloon--1 { top: 2px; }
             .balloon--2 { top: 6px; }
+            .detail-item {
+                display: grid;
+                grid-template-columns: 30px 1fr;
+                column-gap: 12px;
+                row-gap: 2px;
+                align-items: start;
+            }
+            .detail-item .icon {
+                grid-row: 1 / span 2;
+                margin-right: 0;
+                min-width: 0;
+            }
+            .detail-item .label {
+                margin-right: 0;
+                white-space: nowrap;
+            }
+            .detail-item .value {
+                grid-column: 2;
+                min-width: 0;
+            }
         }
     </style>
 </head>
@@ -384,12 +404,21 @@
         // button is replaced by a note asking guests to reply to the host directly.
         const RSVP_ENDPOINT = '';
 
-        if (!RSVP_ENDPOINT) {
+        // Say so once the party date is over, instead of advertising it as upcoming
+        const partyDate = document.querySelector('.details time[datetime]');
+        const isPartyOver = Boolean(partyDate && new Date(partyDate.dateTime + 'T23:59:59') < new Date());
+
+        if (isPartyOver) {
+            document.getElementById('eventPassed').hidden = false;
+            document.querySelector('.rsvp-button').hidden = true;
+            document.getElementById('rsvpUnavailable').hidden = true;
+        } else if (!RSVP_ENDPOINT) {
             document.querySelector('.rsvp-button').hidden = true;
             document.getElementById('rsvpUnavailable').hidden = false;
         }
 
         function openRSVP() {
+            if (isPartyOver || !RSVP_ENDPOINT) return;
             document.getElementById('rsvpModal').classList.add('active');
             // keep Tab and screen readers inside the dialog while it is open
             document.querySelector('.container').inert = true;
@@ -411,6 +440,7 @@
 
         async function submitRSVP(event) {
             if (event) event.preventDefault();
+            if (isPartyOver || !RSVP_ENDPOINT) return;
             const nameInput = document.getElementById('nameInput');
             const emailInput = document.getElementById('emailInput');
             const guestsInput = document.getElementById('guestsInput');
@@ -495,12 +525,6 @@
                     setTimeout(() => confetti.remove(), 4000);
                 }, i * 50);
             }
-        }
-
-        // Say so once the party date is over, instead of advertising it as upcoming
-        const partyDate = document.querySelector('.details time[datetime]');
-        if (partyDate && new Date(partyDate.dateTime + 'T23:59:59') < new Date()) {
-            document.getElementById('eventPassed').hidden = false;
         }
 
         // Close modal on outside click
